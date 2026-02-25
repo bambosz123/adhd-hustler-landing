@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ADHD Planner - Digital Planner</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap"
+        rel="stylesheet">
+    <style>
+        /* ========== PRINT-FIRST PDF DESIGN ==========
+           All colors are SOLID HEX. No rgba(). No Tailwind.
+           This guarantees Chrome prints backgrounds correctly.
+        */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg: #121212;
+            --card: #1A1A1A;
+            --card-border: #2A2A2A;
+            --line: #333333;
+            --line-light: #252525;
+            --text: #D0D0D0;
+            --text-dim: #777777;
+            --text-faint: #555555;
+            --cyan: #00E5FF;
+            --purple: #A78BFA;
+            --green: #34D399;
+            --orange: #FB923C;
+            --pink: #F472B6;
+            --red: #EF4444;
+        }
+
+        @page {
+            size: A4;
+            margin: 0;
+        }
+
+        body {
+            background: #444;
+            font-family: 'Inter', sans-serif;
+            color: var(--text);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+        }
+
+        @media print {
+            body {
+                background: none;
+                padding: 0;
+            }
+        }
+
+        .page {
+            width: 210mm;
+            height: 297mm;
+            background-color: var(--bg);
+            position: relative;
+            overflow: hidden;
+            padding: 40px 50px;
+            display: flex;
+            flex-direction: column;
+            page-break-after: always;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 30px #000000;
+            border-top: 4px solid var(--cyan);
+        }
+
+        @media print {
+            .page {
+                box-shadow: none;
+                margin: 0;
+                border-top: 4px solid var(--cyan);
+            }
+        }
+
+        /* ===== TYPOGRAPHY ===== */
+        .mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            border-bottom: 1px solid var(--line-light);
+            padding-bottom: 16px;
+            margin-bottom: 24px;
+        }
+
+        .header h2 {
+            font-size: 26px;
+            font-weight: 700;
+            color: #ffffff;
+        }
+
+        .header .slash {
+            font-size: 20px;
+            margin-right: 10px;
+        }
+
+        .header .sub {
+            font-size: 12px;
+            color: var(--text-dim);
+            margin-top: 4px;
+        }
+
+        .footer {
+            margin-top: auto;
+            display: flex;
+            justify-content: space-between;
+            font-size: 10px;
+            color: var(--text-faint);
+            padding-top: 12px;
+        }
+
+        /* ===== CARD / BOX ===== */
+        .box {
+            background-color: var(--card);
+            border: 1px solid var(--card-border);
+            border-radius: 10px;
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .box-title {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 14px;
+        }
+
+        /* ===== INPUT LINES ===== */
+        .input-line {
+            border-bottom: 1px solid var(--line);
+            height: 28px;
+            width: 100%;
+            margin-bottom: 8px;
+        }
+
+        .input-line-light {
+            border-bottom: 1px solid var(--line-light);
+            height: 28px;
+            width: 100%;
+            margin-bottom: 8px;
+        }
+
+        /* ===== CHECKBOX ===== */
+        .checkbox {
+            width: 18px;
+            height: 18px;
+            border: 2px solid var(--line);
+            border-radius: 3px;
+            flex-shrink: 0;
+        }
+
+        /* ===== DOT GRID ===== */
+        .dotgrid {
+            background-image: radial-gradient(#2A2A2A 1px, transparent 1px);
+            background-size: 18px 18px;
+        }
+
+        /* ===== LINE GRID ===== */
+        .linegrid {
+            background-image: linear-gradient(#1E1E1E 1px, transparent 1px),
+                linear-gradient(90deg, #1E1E1E 1px, transparent 1px);
+            background-size: 18px 18px;
+        }
+
+        /* ===== GLOW ACCENT (decorative, not needed for print) ===== */
+        .glow {
+            position: absolute;
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.15;
+            pointer-events: none;
+        }
+
+        @media print {
+            .glow {
+                display: none;
+            }
+        }
+
+        /* ===== UTILITY ===== */
+        .flex {
+            display: flex;
+        }
+
+        .flex-col {
+            flex-direction: column;
+        }
+
+        .flex-1 {
+            flex: 1;
+        }
+
+        .gap-4 {
+            gap: 16px;
+        }
+
+        .gap-6 {
+            gap: 24px;
+        }
+
+        .gap-8 {
+            gap: 32px;
+        }
+
+        .items-center {
+            align-items: center;
+        }
+
+        .items-start {
+            align-items: flex-start;
+        }
+
+        .justify-between {
+            justify-content: space-between;
+        }
+
+        .w-full {
+            width: 100%;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .mb-2 {
+            margin-bottom: 8px;
+        }
+
+        .mb-4 {
+            margin-bottom: 16px;
+        }
+
+        .mt-auto {
+            margin-top: auto;
+        }
+
+        .shrink-0 {
+            flex-shrink: 0;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 20px;
+        }
+
+        .col-7 {
+            display: grid;
+            grid-template-columns: 7fr 5fr;
+            gap: 24px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ==================== PAGE 1: COVER ==================== -->
+    <div class="page flex flex-col items-center" style="justify-content: center; text-align: center;">
+        <div class="glow" style="background: var(--cyan); top: 30%; left: 30%;"></div>
+
+        <div
+            style="width: 70px; height: 70px; border: 2px solid var(--line); border-radius: 14px; display: flex; align-items: center; justify-content: center; margin-bottom: 30px; background: var(--card);">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--cyan)" stroke-width="1.5"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z" />
+            </svg>
+        </div>
+
+        <p class="mono"
+            style="color: var(--cyan); font-size: 11px; letter-spacing: 5px; text-transform: uppercase; margin-bottom: 16px;">
+            The Ultimate Framework</p>
+
+        <h1 style="font-size: 64px; font-weight: 700; color: #ffffff; line-height: 1.1; margin-bottom: 10px;">
+            ADHD<br><span style="color: var(--cyan);">Planner</span>
+        </h1>
+
+        <div style="width: 80px; height: 3px; background: var(--cyan); margin: 30px auto;"></div>
+
+        <p style="font-size: 16px; color: var(--text-dim); max-width: 320px; line-height: 1.6;">
+            Digital Planner &amp; System structured for focus, clarity, and execution.
+        </p>
+
+        <div
+            style="position: absolute; bottom: 40px; left: 50px; right: 50px; display: flex; justify-content: space-between; border-top: 1px solid var(--line-light); padding-top: 16px;">
+            <span class="mono" style="font-size: 10px; color: var(--text-faint);">CREATED BY: _______________</span>
+            <span class="mono" style="font-size: 10px; color: var(--text-faint);">EDITION: 1.0 (DARK MODE)</span>
+        </div>
+    </div>
+
+    <!-- ==================== PAGE 2: DAILY FOCUS ==================== -->
+    <div class="page">
+        <div class="glow" style="background: var(--cyan); top: -50px; right: -50px;"></div>
+        <div class="header">
+            <div>
+                <h2><span class="slash" style="color: var(--cyan);">/</span> Daily Focus</h2>
+                <p class="sub mono">Execute without the overwhelm.</p>
+            </div>
+            <div style="text-align: right;">
+                <span class="mono"
+                    style="font-size: 10px; color: var(--text-faint); text-transform: uppercase;">Date</span>
+                <div style="width: 120px; border-bottom: 1px solid var(--line); height: 24px; margin-top: 4px;"></div>
+            </div>
+        </div>
+
+        <div class="col-7 flex-1">
+            <!-- Left -->
+            <div class="flex flex-col gap-6">
+                <!-- Top 3 -->
+                <div class="box">
+                    <div class="box-title" style="color: var(--cyan);">The Non-Negotiable Top 3</div>
+                    <div class="flex flex-col gap-4">
+                        <div class="flex gap-4 items-start">
+                            <div class="checkbox" style="border-color: var(--cyan); margin-top: 4px;"></div>
+                            <div class="flex-1">
+                                <div class="input-line"></div>
+                                <div class="input-line-light"></div>
+                            </div>
+                        </div>
+                        <div class="flex gap-4 items-start">
+                            <div class="checkbox" style="border-color: var(--cyan); margin-top: 4px;"></div>
+                            <div class="flex-1">
+                                <div class="input-line"></div>
+                                <div class="input-line-light"></div>
+                            </div>
+                        </div>
+                        <div class="flex gap-4 items-start">
+                            <div class="checkbox" style="border-color: var(--cyan); margin-top: 4px;"></div>
+                            <div class="flex-1">
+                                <div class="input-line"></div>
+                                <div class="input-line-light"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Brain Dump -->
+                <div class="box flex-1 flex flex-col">
+                    <div class="box-title" style="color: var(--purple);">Brain Dump Inbox</div>
+                    <div class="flex-1 dotgrid"
+                        style="border: 1px dashed var(--line-light); border-radius: 6px; min-height: 100px;"></div>
+                </div>
+            </div>
+
+            <!-- Right -->
+            <div class="flex flex-col gap-6">
+                <!-- Timeblock -->
+                <div class="box flex-1 flex flex-col">
+                    <div class="box-title" style="color: var(--orange);">Timeblock</div>
+                    <div class="flex flex-col flex-1" style="gap: 6px;">
+                        <div class="flex items-center" style="gap: 10px;"><span class="mono"
+                                style="width: 40px; text-align: right; font-size: 10px; color: var(--text-faint);">08:00</span>
+                            <div class="flex-1" style="border-bottom: 1px solid var(--line-light);"></div>
+                        </div>
+                        <div class="flex items-center" style="gap: 10px;"><span class="mono"
+                                style="width: 40px; text-align: right; font-size: 10px; color: var(--text-faint);">09:00</span>
+                            <div class="flex-1" style="border-bottom: 1px solid var(--line-light);"></div>
+                        </div>
+                        <div class="flex items-center" style="gap: 10px;"><span class="mono"
+                                style="width: 40px; text-align: right; font-size: 10px; color: var(--text-faint);">10:00</span>
+                            <div class="flex-1" style="border-bottom: 1px solid var(--line-light);"></div>
+                        </div>
+                        <div class="flex items-center" style="gap: 10px;"><span class="mono"
+                                style="width: 40px; text-align: right; font-size: 10px; color: var(--text-faint);">11:00</span>
+                            <div class="flex-1" style="border-bottom: 1px solid var(--line-light);"></div>
+                        </div>
+                        <div class="flex items-center" style="gap: 10px;"><span class="mono"
+                                style="width: 40px; text-align: right; font-size: 10px; color: var(--text-faint);">12:00</span>
+                            <div class="flex-1" style="border-bottom: 1px solid var(--line-light);"></div>
+                        </div>
+                        <div class="flex items-center" style="gap: 10px;"><span class="mono"
+                                style="width: 40px; text-align: right; font-size: 10px; color: var(--text-faint);">13:00</span>
+                            <div class="flex-1" style="border-bottom: 1px solid var(--line-light);"></div>
+                        </div>
+                        <div class="flex items-center" style="gap: 10px;"><span class="mono"
+                                style="width: 40px; text-align: right; font-size: 10px; color: var(--text-faint);">14:00</span>
+                            <div class="flex-1" style="border-bottom: 1px solid var(--line-light);"></div>
+                        </div>
+                        <div class="flex items-center" style="gap: 10px;"><span class="mono"
+                                style="width: 40px; text-align: right; font-size: 10px; color: var(--text-faint);">15:00</span>
+                            <div class="flex-1" style="border-bottom: 1px solid var(--line-light);"></div>
+                        </div>
+                        <div class="flex items-center" style="gap: 10px;"><span class="mono"
+                                style="width: 40px; text-align: right; font-size: 10px; color: var(--text-faint);">16:00</span>
+                            <div class="flex-1" style="border-bottom: 1px solid var(--line-light);"></div>
+                        </div>
+                        <div class="flex items-center" style="gap: 10px;"><span class="mono"
+                                style="width: 40px; text-align: right; font-size: 10px; color: var(--text-faint);">17:00</span>
+                            <div class="flex-1" style="border-bottom: 1px solid var(--line-light);"></div>
+                        </div>
+                        <div class="flex items-center" style="gap: 10px;"><span class="mono"
+                                style="width: 40px; text-align: right; font-size: 10px; color: var(--text-faint);">18:00</span>
+                            <div class="flex-1" style="border-bottom: 1px solid var(--line-light);"></div>
+                        </div>
+                        <div class="flex items-center" style="gap: 10px;"><span class="mono"
+                                style="width: 40px; text-align: right; font-size: 10px; color: var(--text-faint);">19:00</span>
+                            <div class="flex-1" style="border-bottom: 1px solid var(--line-light);"></div>
+                        </div>
+                        <div class="flex items-center" style="gap: 10px;"><span class="mono"
+                                style="width: 40px; text-align: right; font-size: 10px; color: var(--text-faint);">20:00</span>
+                            <div class="flex-1" style="border-bottom: 1px solid var(--line-light);"></div>
+                        </div>
+                        <div class="flex items-center" style="gap: 10px;"><span class="mono"
+                                style="width: 40px; text-align: right; font-size: 10px; color: var(--text-faint);">21:00</span>
+                            <div class="flex-1" style="border-bottom: 1px solid var(--line-light);"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Day Score -->
+                <div class="box">
+                    <div class="box-title" style="color: #ffffff;">End of Day Score</div>
+                    <div class="flex justify-between"
+                        style="padding: 6px 10px; border: 1px solid var(--line-light); border-radius: 8px;">
+                        <div style="text-align: center;">
+                            <div
+                                style="width: 28px; height: 28px; border: 1px solid var(--line); border-radius: 4px; margin-bottom: 4px;">
+                            </div><span class="mono" style="font-size: 9px; color: var(--text-faint);">Awful</span>
+                        </div>
+                        <div style="text-align: center;">
+                            <div
+                                style="width: 28px; height: 28px; border: 1px solid var(--line); border-radius: 4px; margin-bottom: 4px;">
+                            </div><span class="mono" style="font-size: 9px; color: var(--text-faint);">Meh</span>
+                        </div>
+                        <div style="text-align: center;">
+                            <div
+                                style="width: 28px; height: 28px; border: 1px solid var(--line); border-radius: 4px; margin-bottom: 4px;">
+                            </div><span class="mono" style="font-size: 9px; color: var(--text-faint);">Good</span>
+                        </div>
+                        <div style="text-align: center;">
+                            <div
+                                style="width: 28px; height: 28px; border: 1px solid var(--cyan); border-radius: 4px; margin-bottom: 4px;">
+                            </div><span class="mono" style="font-size: 9px; color: var(--cyan);">Crushed It</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer mono"><span>ADHD Planner</span><span>01 // Focus</span></div>
+    </div>
+
+    <!-- ==================== PAGE 3: WEEKLY RESET ==================== -->
+    <div class="page">
+        <div class="header">
+            <div>
+                <h2><span class="slash" style="color: var(--green);">/</span> Weekly Reset</h2>
+                <p class="sub mono">Reflect. Reset. Plan.</p>
+            </div>
+            <div style="text-align: right;">
+                <span class="mono" style="font-size: 10px; color: var(--text-faint); text-transform: uppercase;">Week
+                    Of</span>
+                <div style="width: 140px; border-bottom: 1px solid var(--line); height: 24px; margin-top: 4px;"></div>
+            </div>
+        </div>
+
+        <div class="flex flex-col gap-6 flex-1">
+            <!-- Step 1: Reflect -->
+            <div class="box flex-1 flex flex-col" style="border-left: 3px solid var(--green);">
+                <div class="flex items-center gap-4 mb-4">
+                    <div
+                        style="width: 22px; height: 22px; background: #1A2E24; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: var(--green);">
+                        1</div>
+                    <span class="box-title" style="color: var(--green); margin-bottom: 0;">Reflect: What went
+                        well?</span>
+                </div>
+                <div class="grid-2 flex-1">
+                    <div>
+                        <p class="mono" style="font-size: 10px; color: var(--text-faint); margin-bottom: 8px;">BIGGEST
+                            WINS</p>
+                        <div class="input-line"></div>
+                        <div class="input-line"></div>
+                        <div class="input-line"></div>
+                        <div class="input-line"></div>
+                    </div>
+                    <div>
+                        <p class="mono" style="font-size: 10px; color: var(--text-faint); margin-bottom: 8px;">WHAT
+                            DRAINED MY ENERGY?</p>
+                        <div class="input-line"></div>
+                        <div class="input-line"></div>
+                        <div class="input-line"></div>
+                        <div class="input-line"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 2: Clear -->
+            <div class="box flex-1 flex flex-col" style="border-left: 3px solid var(--pink);">
+                <div class="flex items-center gap-4 mb-4">
+                    <div
+                        style="width: 22px; height: 22px; background: #2A1A24; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: var(--pink);">
+                        2</div>
+                    <span class="box-title" style="color: var(--pink); margin-bottom: 0;">Clear: Mind &amp;
+                        Workspace</span>
+                </div>
+                <div class="grid-3 mb-4">
+                    <div class="flex items-center gap-4">
+                        <div class="checkbox"></div><span style="font-size: 13px;">Inbox Zero</span>
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <div class="checkbox"></div><span style="font-size: 13px;">Clear Downloads</span>
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <div class="checkbox"></div><span style="font-size: 13px;">Clear physical desk</span>
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <div class="checkbox"></div><span style="font-size: 13px;">Review calendar</span>
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <div class="checkbox"></div><span style="font-size: 13px;">Process Brain Dump</span>
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <div class="checkbox"></div><span style="font-size: 13px;">Update Habits</span>
+                    </div>
+                </div>
+                <div style="border-top: 1px solid var(--line-light); padding-top: 10px;">
+                    <p class="mono" style="font-size: 10px; color: var(--text-faint); margin-bottom: 6px;">UNFINISHED
+                        TASKS TO MOVE OR DELETE:</p>
+                    <div class="input-line"></div>
+                    <div class="input-line"></div>
+                </div>
+            </div>
+
+            <!-- Step 3: Plan -->
+            <div class="box flex-1 flex flex-col" style="border-left: 3px solid var(--cyan);">
+                <div class="flex items-center gap-4 mb-4">
+                    <div
+                        style="width: 22px; height: 22px; background: #0E2229; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: var(--cyan);">
+                        3</div>
+                    <span class="box-title" style="color: var(--cyan); margin-bottom: 0;">Plan: Next Week's Focus</span>
+                </div>
+                <p class="mono" style="font-size: 10px; color: var(--text-faint); margin-bottom: 12px;">IF I ONLY GET
+                    THESE 3 THINGS DONE, IT WILL BE A SUCCESS:</p>
+                <div class="flex flex-col gap-4">
+                    <div class="flex items-center gap-4"><span class="mono"
+                            style="font-size: 32px; color: #1E1E1E; font-weight: 700;">1</span>
+                        <div class="input-line flex-1" style="border-color: #224455;"></div>
+                    </div>
+                    <div class="flex items-center gap-4"><span class="mono"
+                            style="font-size: 32px; color: #1E1E1E; font-weight: 700;">2</span>
+                        <div class="input-line flex-1" style="border-color: #224455;"></div>
+                    </div>
+                    <div class="flex items-center gap-4"><span class="mono"
+                            style="font-size: 32px; color: #1E1E1E; font-weight: 700;">3</span>
+                        <div class="input-line flex-1" style="border-color: #224455;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer mono"><span>ADHD Planner</span><span>02 // Reset</span></div>
+    </div>
+
+    <!-- ==================== PAGE 4: PROJECT BREAKDOWN ==================== -->
+    <div class="page">
+        <div class="header">
+            <div>
+                <h2><span class="slash" style="color: var(--pink);">/</span> Project Breakdown</h2>
+                <p class="sub mono">Deconstruct the big scary tasks.</p>
+            </div>
+            <div class="flex flex-col" style="gap: 6px; min-width: 180px;">
+                <div class="flex items-center" style="gap: 8px;"><span class="mono"
+                        style="font-size: 10px; color: var(--text-faint); width: 60px;">PROJECT:</span>
+                    <div class="flex-1" style="border-bottom: 1px solid var(--line); height: 20px;"></div>
+                </div>
+                <div class="flex items-center" style="gap: 8px;"><span class="mono"
+                        style="font-size: 10px; color: var(--text-faint); width: 60px;">DEADLINE:</span>
+                    <div class="flex-1" style="border-bottom: 1px solid var(--line); height: 20px;"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="box mb-4">
+            <p class="mono" style="font-size: 10px; color: var(--text-faint); margin-bottom: 6px;">THE ULTIMATE GOAL
+                (What does "Done" look like?)</p>
+            <div class="input-line"></div>
+            <div class="input-line"></div>
+        </div>
+
+        <div class="grid-3 flex-1">
+            <div class="flex flex-col" style="gap: 10px;">
+                <div style="background: var(--card); border: 1px solid var(--card-border); padding: 10px; border-radius: 8px;"
+                    class="flex items-center gap-4">
+                    <div style="width: 8px; height: 8px; border-radius: 50%; background: var(--purple);"></div>
+                    <span style="font-size: 12px; font-weight: 700; letter-spacing: 1px;">PHASE 1: PREP</span>
+                </div>
+                <div class="box flex-1">
+                    <div class="flex items-center gap-4 mb-2">
+                        <div class="checkbox" style="width: 14px; height: 14px;"></div>
+                        <div class="input-line-light flex-1"></div>
+                    </div>
+                    <div class="flex items-center gap-4 mb-2">
+                        <div class="checkbox" style="width: 14px; height: 14px;"></div>
+                        <div class="input-line-light flex-1"></div>
+                    </div>
+                    <div class="flex items-center gap-4 mb-2">
+                        <div class="checkbox" style="width: 14px; height: 14px;"></div>
+                        <div class="input-line-light flex-1"></div>
+                    </div>
+                    <div class="flex items-center gap-4 mb-2">
+                        <div class="checkbox" style="width: 14px; height: 14px;"></div>
+                        <div class="input-line-light flex-1"></div>
+                    </div>
+                    <div class="flex items-center gap-4 mb-2">
+                        <div class="checkbox" style="width: 14px; height: 14px;"></div>
+                        <div class="input-line-light flex-1"></div>
+                    </div>
+                    <div class="flex items-center gap-4 mb-2">
+                        <div class="checkbox" style="width: 14px; height: 14px;"></div>
+                        <div class="input-line-light flex-1"></div>
+                    </div>
+                    <div class="flex items-center gap-4 mb-2">
+                        <div class="checkbox" style="width: 14px; height: 14px;"></div>
+                        <div class="input-line-light flex-1"></div>
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <div class="checkbox" style="width: 14px; height: 14px;"></div>
+                        <div class="input-line-light flex-1"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="flex flex-col" style="gap: 10px;">
+                <div style="background: var(--card); border: 1px solid var(--card-border); padding: 10px; border-radius: 8px;"
+                    class="flex items-center gap-4">
+                    <div style="width: 8px; height: 8px; border-radius: 50%; background: var(--cyan);"></div>
+                    <span style="font-size: 12px; font-weight: 700; letter-spacing: 1px;">PHASE 2: EXECUTE</span>
+                </div>
+                <div class="box flex-1">
+                    <div class="flex items-center gap-4 mb-2">
+                        <div class="checkbox" style="width: 14px; height: 14px;"></div>
+                        <div class="input-line-light flex-1"></div>
+                    </div>
+                    <div class="flex items-center gap-4 mb-2">
+                        <div class="checkbox" style="width: 14px; height: 14px;"></div>
+                        <div class="input-line-light flex-1"></div>
+                    </div>
+                    <div class="flex items-center gap-4 mb-2">
+                        <div class="checkbox" style="width: 14px; height: 14px;"></div>
+                        <div class="input-line-light flex-1"></div>
+                    </div>
+                    <div class="flex items-center gap-4 mb-2">
+                        <div class="checkbox" style="width: 14px; height: 14px;"></div>
+                        <div class="input-line-light flex-1"></div>
+                    </div>
+                    <div class="flex items-center gap-4 mb-2">
+                        <div class="checkbox" style="width: 14px; height: 14px;"></div>
+                        <div class="input-line-light flex-1"></div>
+                    </div>
+                    <div class="flex items-center gap-4 mb-2">
+                        <div class="checkbox" style="width: 14px; height: 14px;"></div>
+                        <div class="input-line-light flex-1"></div>
+                    </div>
+                    <div class="flex items-center gap-4 mb-2">
+                        <div class="checkbox" style="width: 14px; height: 14px;"></div>
+                        <div class="input-line-light flex-1"></div>
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <div class="checkbox" style="width: 14px; height: 14px;"></div>
+                        <div class="input-line-light flex-1"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="flex flex-col" style="gap: 10px;">
+                <div style="background: var(--card); border: 1px solid var(--card-border); padding: 10px; border-radius: 8px;"
+                    class="flex items-center gap-4">
+                    <div style="width: 8px; height: 8px; border-radius: 50%; background: var(--green);"></div>
+                    <span style="font-size: 12px; font-weight: 700; letter-spacing: 1px;">PHASE 3: LAUNCH</span>
+                </div>
+                <div class="box flex-1">
+                    <div class="flex items-center gap-4 mb-2">
+                        <div class="checkbox" style="width: 14px; height: 14px;"></div>
+                        <div class="input-line-light flex-1"></div>
+                    </div>
+                    <div class="flex items-center gap-4 mb-2">
+                        <div class="checkbox" style="width: 14px; height: 14px;"></div>
+                        <div class="input-line-light flex-1"></div>
+                    </div>
+                    <div class="flex items-center gap-4 mb-2">
+                        <div class="checkbox" style="width: 14px; height: 14px;"></div>
+                        <div class="input-line-light flex-1"></div>
+                    </div>
+                    <div class="flex items-center gap-4 mb-2">
+                        <div class="checkbox" style="width: 14px; height: 14px;"></div>
+                        <div class="input-line-light flex-1"></div>
+                    </div>
+                    <div class="flex items-center gap-4 mb-2">
+                        <div class="checkbox" style="width: 14px; height: 14px;"></div>
+                        <div class="input-line-light flex-1"></div>
+                    </div>
+                </div>
+                <div class="box" style="border-style: dashed; border-color: #3A2A1A;">
+                    <p class="mono" style="font-size: 10px; color: var(--orange); margin-bottom: 6px;">REWARD FOR
+                        COMPLETION:</p>
+                    <div class="input-line-light"></div>
+                    <div class="input-line-light"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer mono"><span>ADHD Planner</span><span>03 // Projects</span></div>
+    </div>
+
+    <!-- ==================== PAGE 5: IDEA VAULT ==================== -->
+    <div class="page">
+        <div class="header">
+            <div>
+                <h2><span class="slash" style="color: var(--purple);">/</span> The Idea Vault</h2>
+                <p class="sub mono">Store it here so you don't lose it.</p>
+            </div>
+            <div style="text-align: right;">
+                <span class="mono"
+                    style="font-size: 10px; color: var(--text-faint); text-transform: uppercase;">Date</span>
+                <div style="width: 120px; border-bottom: 1px solid var(--line); height: 24px; margin-top: 4px;"></div>
+            </div>
+        </div>
+
+        <div class="grid-2 flex-1" style="margin-bottom: 20px;">
+            <div class="box flex flex-col">
+                <div class="box-title"
+                    style="color: var(--purple); border-bottom: 1px solid #2A2240; padding-bottom: 8px;">Random Thoughts
+                </div>
+                <div class="flex-1 dotgrid"
+                    style="border: 1px solid var(--line-light); border-radius: 6px; min-height: 60px;"></div>
+            </div>
+            <div class="box flex flex-col">
+                <div class="box-title"
+                    style="color: var(--cyan); border-bottom: 1px solid #1A2A30; padding-bottom: 8px;">Potential
+                    Projects</div>
+                <div class="flex-1 linegrid"
+                    style="border: 1px solid var(--line-light); border-radius: 6px; min-height: 60px;"></div>
+            </div>
+        </div>
+
+        <div class="box" style="height: 35%;">
+            <div class="box-title"
+                style="color: #ffffff; border-bottom: 1px solid var(--line-light); padding-bottom: 8px;">To Process
+                Later</div>
+            <div class="input-line"></div>
+            <div class="input-line"></div>
+            <div class="input-line"></div>
+            <div class="input-line"></div>
+            <div class="input-line"></div>
+            <div class="input-line"></div>
+        </div>
+
+        <div class="footer mono"><span>ADHD Planner</span><span>04 // Ideas</span></div>
+    </div>
+
+    <!-- ==================== PAGE 6: HABIT TRACKER ==================== -->
+    <div class="page">
+        <div class="header">
+            <div>
+                <h2><span class="slash" style="color: var(--green);">/</span> Habit Protocols</h2>
+                <p class="sub mono">Consistency &gt; Intensity.</p>
+            </div>
+            <div style="text-align: right;">
+                <span class="mono"
+                    style="font-size: 10px; color: var(--text-faint); text-transform: uppercase;">Month</span>
+                <div style="width: 120px; border-bottom: 1px solid var(--line); height: 24px; margin-top: 4px;"></div>
+            </div>
+        </div>
+
+        <div class="box flex-1 flex flex-col">
+            <div class="flex items-center mb-4"
+                style="border-bottom: 1px solid var(--line-light); padding-bottom: 8px;">
+                <div style="width: 30%;" class="mono"
+                    style="font-size: 10px; color: var(--text-faint); letter-spacing: 1px;">PROTOCOL / HABIT</div>
+                <div style="width: 70%; display: flex; justify-content: space-between;" class="mono">
+                    <span style="font-size: 9px; color: var(--text-faint);">1</span>
+                    <span style="font-size: 9px; color: var(--text-faint);">15</span>
+                    <span style="font-size: 9px; color: var(--text-faint);">31</span>
+                </div>
+            </div>
+
+            <div id="habit-rows" class="flex flex-col flex-1" style="gap: 14px;"></div>
+            <script>
+                const habitContainer = document.getElementById('habit-rows');
+                let habitHTML = '';
+                for (let i = 0; i < 7; i++) {
+                    habitHTML += '<div style="display:flex;align-items:center;gap:12px;border-bottom:1px solid #1E1E1E;padding-bottom:8px;">';
+                    habitHTML += '<div style="width:30%;border-bottom:1px dashed #333;height:20px;"></div>';
+                    habitHTML += '<div style="width:70%;display:flex;gap:2px;">';
+                    for (let j = 0; j < 31; j++) {
+                        habitHTML += '<div style="width:9px;height:18px;border:1px solid #333;border-radius:2px;background:#1A1A1A;"></div>';
+                    }
+                    habitHTML += '</div></div>';
+                }
+                habitContainer.innerHTML = habitHTML;
+            </script>
+
+            <div class="flex justify-between items-center"
+                style="background: var(--card); border: 1px solid var(--card-border); border-radius: 8px; padding: 14px 20px; margin-top: auto;">
+                <span class="mono" style="font-size: 10px; color: var(--text-faint);">MONTHLY SUCCESS RATE:</span>
+                <span class="mono" style="font-size: 22px; font-weight: 700; color: var(--green);">___%</span>
+            </div>
+        </div>
+
+        <div class="footer mono"><span>ADHD Planner</span><span>05 // Habits</span></div>
+    </div>
+
+    <!-- ==================== PAGE 7: MONTHLY BATTLE PLAN ==================== -->
+    <div class="page">
+        <div class="header">
+            <div>
+                <h2><span class="slash" style="color: var(--orange);">/</span> Monthly Battle Plan</h2>
+                <p class="sub mono">Zoom out. Strategize.</p>
+            </div>
+            <div style="text-align: right;">
+                <span class="mono"
+                    style="font-size: 10px; color: var(--text-faint); text-transform: uppercase;">Month</span>
+                <div style="width: 120px; border-bottom: 1px solid var(--line); height: 24px; margin-top: 4px;"></div>
+            </div>
+        </div>
+
+        <div class="box mb-4">
+            <div class="box-title" style="color: var(--orange); border-bottom: 1px solid #2E2218; padding-bottom: 8px;">
+                The #1 Monthly Objective</div>
+            <div class="input-line" style="height: 32px;"></div>
+        </div>
+
+        <div class="grid-2 flex-1" style="margin-bottom: 20px;">
+            <div class="box flex flex-col">
+                <span class="mono"
+                    style="font-size: 10px; color: #ffffff; letter-spacing: 2px; margin-bottom: 12px;">WEEK 1
+                    FOCUS</span>
+                <div class="input-line"></div>
+                <div class="input-line"></div>
+                <div style="position: absolute; bottom: 8px; right: 14px; font-size: 60px; font-weight: 700; color: #1E1E1E;"
+                    class="mono">w1</div>
+            </div>
+            <div class="box flex flex-col">
+                <span class="mono"
+                    style="font-size: 10px; color: #ffffff; letter-spacing: 2px; margin-bottom: 12px;">WEEK 2
+                    FOCUS</span>
+                <div class="input-line"></div>
+                <div class="input-line"></div>
+                <div style="position: absolute; bottom: 8px; right: 14px; font-size: 60px; font-weight: 700; color: #1E1E1E;"
+                    class="mono">w2</div>
+            </div>
+            <div class="box flex flex-col">
+                <span class="mono"
+                    style="font-size: 10px; color: #ffffff; letter-spacing: 2px; margin-bottom: 12px;">WEEK 3
+                    FOCUS</span>
+                <div class="input-line"></div>
+                <div class="input-line"></div>
+                <div style="position: absolute; bottom: 8px; right: 14px; font-size: 60px; font-weight: 700; color: #1E1E1E;"
+                    class="mono">w3</div>
+            </div>
+            <div class="box flex flex-col">
+                <span class="mono"
+                    style="font-size: 10px; color: #ffffff; letter-spacing: 2px; margin-bottom: 12px;">WEEK 4
+                    FOCUS</span>
+                <div class="input-line"></div>
+                <div class="input-line"></div>
+                <div style="position: absolute; bottom: 8px; right: 14px; font-size: 60px; font-weight: 700; color: #1E1E1E;"
+                    class="mono">w4</div>
+            </div>
+        </div>
+
+        <div class="box" style="border-color: #3A1A1A; background: #1A1212;">
+            <div class="box-title mono"
+                style="color: var(--red); border-bottom: 1px solid #2A1515; padding-bottom: 8px;">Not Doing Block
+                (Anti-Goals)</div>
+            <div class="flex flex-col gap-4">
+                <div class="flex items-center gap-4">
+                    <div class="checkbox" style="border-color: #553333; border-radius: 4px;"></div>
+                    <div class="input-line flex-1"></div>
+                </div>
+                <div class="flex items-center gap-4">
+                    <div class="checkbox" style="border-color: #553333; border-radius: 4px;"></div>
+                    <div class="input-line flex-1"></div>
+                </div>
+                <div class="flex items-center gap-4">
+                    <div class="checkbox" style="border-color: #553333; border-radius: 4px;"></div>
+                    <div class="input-line flex-1"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer mono"><span>ADHD Planner</span><span>06 // Monthly</span></div>
+    </div>
+
+    <!-- ==================== PAGE 8: REFLECTION ==================== -->
+    <div class="page">
+        <div class="header">
+            <div>
+                <h2><span class="slash" style="color: var(--pink);">/</span> Reflection</h2>
+                <p class="sub mono">Quiet the noise.</p>
+            </div>
+            <div style="text-align: right;">
+                <span class="mono"
+                    style="font-size: 10px; color: var(--text-faint); text-transform: uppercase;">Date</span>
+                <div style="width: 120px; border-bottom: 1px solid var(--line); height: 24px; margin-top: 4px;"></div>
+            </div>
+        </div>
+
+        <div class="grid-2" style="height: 38%; margin-bottom: 20px;">
+            <div class="box flex flex-col" style="border-color: #2A1A24; background: #1A1218;">
+                <div class="box-title" style="color: var(--pink);">Grateful For</div>
+                <div class="flex-1 dotgrid" style="border: 1px solid #2A1A24; border-radius: 6px;"></div>
+            </div>
+            <div class="box flex flex-col" style="border-color: #1A2A30; background: #121A1E;">
+                <div class="box-title" style="color: var(--cyan);">Current Bottleneck</div>
+                <div class="flex-1 linegrid" style="border: 1px solid #1A2A30; border-radius: 6px;"></div>
+            </div>
+        </div>
+
+        <div class="box flex-1 flex flex-col">
+            <div class="box-title"
+                style="color: #ffffff; border-bottom: 1px solid var(--line-light); padding-bottom: 8px;">Freeflow
+                Thoughts</div>
+            <div class="flex flex-col flex-1" style="gap: 2px; padding-top: 8px;">
+                <div class="input-line"></div>
+                <div class="input-line"></div>
+                <div class="input-line"></div>
+                <div class="input-line"></div>
+                <div class="input-line"></div>
+                <div class="input-line"></div>
+                <div class="input-line"></div>
+                <div class="input-line"></div>
+                <div class="input-line"></div>
+                <div class="input-line"></div>
+            </div>
+        </div>
+
+        <div class="footer mono"><span>ADHD Planner</span><span>07 // Journal</span></div>
+    </div>
+
+</body>
+
+</html>
