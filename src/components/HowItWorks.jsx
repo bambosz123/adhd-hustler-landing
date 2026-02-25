@@ -136,7 +136,7 @@ export default function HowItWorks() {
                             {/* Animated connector line */}
                             {i < steps.length - 1 && (
                                 <motion.div
-                                    className="hidden md:block absolute -right-4 top-1/2 -translate-y-1/2 w-8 h-px"
+                                    className="hidden lg:block absolute -right-4 top-1/2 -translate-y-1/2 w-8 h-px"
                                     style={{
                                         background: 'linear-gradient(90deg, rgba(0,229,255,0.3), transparent)',
                                     }}

@@ -85,7 +85,7 @@ function NotionDashboard() {
                             <span className="text-[10px] text-white/20 bg-transparent rounded-md px-2 py-1">List</span>
                         </div>
                     </div>
-                    <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
                         <Column title="Inbox" items={tasks.inbox} count={tasks.inbox.length} />
                         <Column title="Today" items={tasks.today} count={tasks.today.length} />
                         <Column title="In Progress" items={tasks.inProgress} count={tasks.inProgress.length} />
