@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ADHD Hustler — Logo</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --cyan: #00E5FF;
+            --bg: #121212;
+            --text: #F1F1F1;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: 'Inter', sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .controls {
+            margin-bottom: 40px;
+        }
+
+        button {
+            padding: 12px 24px;
+            background-color: var(--cyan);
+            color: #000;
+            border: none;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 16px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(0, 229, 255, 0.4);
+        }
+
+        .logo-container {
+            width: 800px;
+            height: 400px;
+            background: #1A1A1A;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Subtle radial glow to match the site's hero section */
+        .logo-container::before {
+            content: '';
+            position: absolute;
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(0, 229, 255, 0.15) 0%, transparent 60%);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        .logo-content {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            z-index: 10;
+        }
+
+        .logo-icon {
+            width: 80px;
+            height: 80px;
+            color: var(--cyan);
+        }
+
+        .logo-text {
+            display: flex;
+            flex-direction: column;
+            line-height: 1.1;
+        }
+
+        .logo-text-top {
+            font-size: 48px;
+            font-weight: 800;
+            letter-spacing: -1.5px;
+            color: #fff;
+        }
+
+        .logo-text-bottom {
+            font-size: 48px;
+            font-weight: 800;
+            letter-spacing: -1.5px;
+            /* Gradient text effect for "Hustler" */
+            background: linear-gradient(90deg, var(--cyan), #00B8D4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Style specifically for printing to PDF */
+        @media print {
+            body {
+                background-color: #1A1A1A;
+                /* Dark background on print */
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+                align-items: flex-start;
+                justify-content: flex-start;
+            }
+
+            .controls {
+                display: none;
+                /* Hide button when saving as PDF */
+            }
+
+            .logo-container {
+                width: 100%;
+                height: 100vh;
+                border: none;
+                border-radius: 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="controls">
+        <button onclick="window.print()">Download Logo as PDF</button>
+    </div>
+
+    <div class="logo-container" id="logo">
+        <div class="logo-content">
+            <!-- Brain / Minimalist Checkmark Logo Icon -->
+            <svg class="logo-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                stroke-linecap="round" stroke-linejoin="round">
+                <!-- Abstract lines representing chaos turning into order -->
+                <path d="M4 14c2-4 4-6 6-6s4 2 6 6" stroke-opacity="0.3"></path>
+                <path d="M4 10c2-4 4-6 6-6s4 2 6 6" stroke-opacity="0.6"></path>
+                <path d="M13 10V3L4 14h7v7l9-11h-7z" stroke="currentColor" fill="currentColor"></path>
+            </svg>
+
+            <div class="logo-text">
+                <span class="logo-text-top">ADHD</span>
+                <span class="logo-text-bottom">Hustler</span>
+            </div>
+        </div>
+    </div>
+
+</body>
+
+</html>
